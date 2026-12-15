@@ -17,6 +17,7 @@ describe('useScrollToElement', () => {
       scrollTop: 0,
       scrollLeft: 0,
       scroll: mock.fn(),
+      querySelector: mock.fn(() => null),
       addEventListener: mock.fn(),
       removeEventListener: mock.fn(),
     };
@@ -51,13 +52,19 @@ describe('useScrollToElement', () => {
     mock.reset();
     mockElement.scroll = mock.fn();
 
-    // Should not restore if no saved state exists
+    // Should scroll active element into view if no saved state exists
     navigationState = {};
+    const mockActiveElement = { scrollIntoView: mock.fn() };
+    mockElement.querySelector = mock.fn(() => mockActiveElement);
     const { unmount: unmount2 } = renderHook(
       () => useScrollToElement('sidebar', mockRef),
       { wrapper }
     );
     assert.equal(mockElement.scroll.mock.callCount(), 0);
+    assert.equal(mockActiveElement.scrollIntoView.mock.callCount(), 1);
+    assert.deepEqual(mockActiveElement.scrollIntoView.mock.calls[0].arguments, [
+      { block: 'nearest' },
+    ]);
 
     unmount2();
     mock.reset();

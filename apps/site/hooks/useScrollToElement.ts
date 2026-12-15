@@ -24,9 +24,15 @@ const useScrollToElement = <T extends HTMLElement>(
     // Restore scroll position if saved state exists
     const savedState = navigationState[id];
 
-    // Scroll only if the saved position differs from current
     if (savedState && savedState.y !== ref.current.scrollTop) {
       ref.current.scroll({ top: savedState.y, behavior: 'auto' });
+    } else if (!savedState) {
+      // On fresh load (no saved state), scroll the active item into view
+      const active = ref.current.querySelector('[class*="active"]');
+
+      if (active) {
+        active.scrollIntoView({ block: 'nearest' });
+      }
     }
     // navigationState is intentionally excluded
     // it's a stable object reference that doesn't need to trigger re-runs
